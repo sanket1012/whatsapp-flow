@@ -15,7 +15,7 @@ worlds: {}
 storage:
   type: google-sheets
   googleSheets:
-    spreadsheetId: 1GDb64PwHkkjQrGmQKvys0ve7GhLsMabv7WHw8MEVs18
+    spreadsheetId: your-google-sheet-id
   localStorage:
     mediaDir: ./media_store
   cache:

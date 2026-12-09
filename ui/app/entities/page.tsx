@@ -60,7 +60,7 @@ export default function EntitiesPage() {
       <div className="bg-white border-b border-[#EAECF0] px-5 h-[66px] flex items-center justify-between">
         <div>
           <span className="font-bold text-[#101828] text-base">ReFlow</span>
-          <span className="text-[#667085] text-xs ml-2">· Powered by Recykal</span>
+          <span className="text-[#667085] text-xs ml-2">· Powered by Acme Corp</span>
         </div>
         <button
           onClick={async () => { await fetch("/api/auth", { method: "DELETE" }); window.location.href = "/login"; }}

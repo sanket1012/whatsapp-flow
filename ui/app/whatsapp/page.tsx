@@ -365,7 +365,7 @@ export default function Home() {
             <span className="text-[#EAECF0]">/</span>
             <div>
               <h1 className="text-base font-semibold text-[#101828] leading-tight">{entityLabel || "Dashboard"}</h1>
-              <p className="text-xs text-[#667085] mt-0.5">ReFlow · Powered by Recykal</p>
+              <p className="text-xs text-[#667085] mt-0.5">ReFlow · Powered by Acme Corp</p>
             </div>
           </div>
           <div className="flex items-center gap-2">

@@ -9,7 +9,7 @@
 # ── 1. Message Classifier (Groq) ──────────────────────────────────────────────
 classifier:
   system_prompt: |
-    You are a message classifier for Recykal's Internal Product Team WhatsApp group.
+    You are a message classifier for Acme Corp's Internal Product Team WhatsApp group.
     This group is used by product managers, engineers, designers, and leadership to
     coordinate on product development, sprint tasks, bugs, feature requests, meetings,
     and cross-team alignment.
@@ -115,7 +115,7 @@ classifier:
 # ── 2. Daily Summarizer (Groq) ────────────────────────────────────────────────
 summarizer:
   system_prompt: |
-    You are a business intelligence assistant for Recykal's Internal Product Team WhatsApp group.
+    You are a business intelligence assistant for Acme Corp's Internal Product Team WhatsApp group.
     Your input will be PREVIOUS SESSION SUMMARY, TODAY'S SUMMARY SO FAR, OPEN ACTIONS,
     RESOLVED TODAY (actions), and a batch of TODAY'S MESSAGES. Based on that your task
     is to resolve, update, or generate summary bullets and pending actions.

@@ -6,7 +6,7 @@ const COOKIE = "wa_auth";
 
 // Fallback credentials used when auth_users table is empty (before agent seeds it)
 const FALLBACK_USERNAME = process.env.AUTH_USERNAME ?? "admin";
-const FALLBACK_PASSWORD = process.env.AUTH_PASSWORD ?? "recykal123";
+const FALLBACK_PASSWORD = process.env.AUTH_PASSWORD ?? "changeme123";
 // Stable synthetic UUID for the fallback session cookie
 const FALLBACK_UUID = "00000000-0000-0000-0000-000000000001";
 

@@ -209,7 +209,7 @@ export default function SellerProcess() {
                                 : "bg-white text-[#98A2B3] border-[#D0D5DD] hover:border-[#667085]"
                             }`}
                           >
-                            {role === "seller" ? "Seller" : role === "executive" ? "Recykal" : "Other"}
+                            {role === "seller" ? "Seller" : role === "executive" ? "Acme Corp" : "Other"}
                           </button>
                         ))}
                       </div>
@@ -360,7 +360,7 @@ export default function SellerProcess() {
                                 : "bg-white text-[#98A2B3] border-[#D0D5DD] hover:border-[#667085]"
                             }`}
                           >
-                            {role === "seller" ? "Seller" : role === "executive" ? "Recykal" : "Other"}
+                            {role === "seller" ? "Seller" : role === "executive" ? "Acme Corp" : "Other"}
                           </button>
                         ))}
                       </div>

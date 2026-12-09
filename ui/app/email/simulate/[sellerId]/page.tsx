@@ -520,7 +520,7 @@ function parseEmailText(raw: string): { subject: string; body: string } {
     const low = line.trim().toLowerCase().replace(/\*/g, "");
     if (low === "--") break;
     if (/^(thanks|regards|best regards|warm regards|sincerely|cheers|yours truly|thankyou|thank you)(,|$)/.test(low)) break;
-    // Recykal signature block: *M: / *W: / *[image: lines
+    // Acme Corp signature block: *M: / *W: / *[image: lines
     const bare = line.trim().replace(/^\*+/, "").trim();
     if (/^(m|w|e|t|ph|tel|phone|fax)\s*:/i.test(bare)) break;
     if (bare.startsWith("[image:")) break;

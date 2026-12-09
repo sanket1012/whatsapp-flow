@@ -1395,7 +1395,7 @@ async def _seed_default_auth_user() -> None:
     if await count_auth_users() > 0:
         return
     import bcrypt as _bcrypt
-    password = os.environ.get("AUTH_PASSWORD", "recykal123")
+    password = os.environ.get("AUTH_PASSWORD", "changeme123")
     username = os.environ.get("AUTH_USERNAME", "admin")
     hashed = _bcrypt.hashpw(password.encode(), _bcrypt.gensalt()).decode()
     uid = await create_auth_user(username, hashed, "admin")

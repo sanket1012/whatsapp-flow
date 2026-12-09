@@ -372,15 +372,15 @@ _SH_REGEX = re.compile(r"SH-?\d{5,12}", re.IGNORECASE)
 _DEFAULT_SH_QUERY = "SH0 OR SH1 OR SH2 OR SH3 OR SH4 OR SH5 OR SH6 OR SH7 OR SH8 OR SH9 OR SH-"
 
 
-_RECYKAL_FOOTER_RE = re.compile(
-    r"Thanks\s*&\s*Regards\s*Marketplace\s*Team[\s\S]*?Rapidue\s*Technologies\s*Pvt\.?\s*Ltd[^\n]*",
+_ACME_FOOTER_RE = re.compile(
+    r"Thanks\s*&\s*Regards\s*Marketplace\s*Team[\s\S]*?Zenith\s*Technologies\s*Pvt\.?\s*Ltd[^\n]*",
     re.IGNORECASE,
 )
 
 def _strip_quoted_reply(body: str) -> str:
-    """Strip quoted reply chains, signatures, and Recykal footer from an email body."""
-    # Strip Recykal automated footer before any other processing
-    body = _RECYKAL_FOOTER_RE.sub("", body).strip()
+    """Strip quoted reply chains, signatures, and Acme Corp footer from an email body."""
+    # Strip Acme Corp automated footer before any other processing
+    body = _ACME_FOOTER_RE.sub("", body).strip()
 
     cut = re.search(r"\nOn [\s\S]{5,400}?wrote:", body)
     body = body[:cut.start()] if cut else body

@@ -1,6 +1,6 @@
 # WhatsApp Agent — System Overview
 
-> Scrap Marketplace Analytics · Powered by Recykal
+> Scrap Marketplace Analytics · Powered by Acme Corp
 
 ---
 
@@ -79,7 +79,7 @@ All routes are protected by a cookie-based auth layer.
 
 | Setting | Default | Override |
 |---------|---------|---------|
-| Password | `recykal123` | `AUTH_PASSWORD` env var |
+| Password | `changeme123` | `AUTH_PASSWORD` env var |
 
 ---
 
@@ -324,7 +324,7 @@ Replays chat chronologically, day by day, for demo or QA purposes.
 
 ```json
 {
-  "chatId": "120363405438171584@g.us",
+  "chatId": "120363000000000000@g.us",
   "message": { "conversation": "I have 500 kg MS scrap at ₹28" },
   "messageTimestamp": 1712000000,
   "pushName": "Raju Steels",
@@ -343,7 +343,7 @@ Registry of all sellers:
 ```json
 [
   {
-    "id": "jai-bajrang-steels",
+    "id": "acme-steel",
     "name": "Acme Steel",
     "created_at": "2025-04-01",
     "source": "dump"
@@ -353,7 +353,7 @@ Registry of all sellers:
     "name": "Scrap King",
     "created_at": "2025-04-02",
     "source": "live",
-    "chat_id": "120363405438171584@g.us"
+    "chat_id": "120363000000000000@g.us"
   }
 ]
 ```
@@ -472,7 +472,7 @@ CLASSIFY_CONCURRENCY: 20     # parallel Groq calls
 
 | Variable | Default | Purpose |
 |----------|---------|---------|
-| `AUTH_PASSWORD` | `recykal123` | Dashboard login password |
+| `AUTH_PASSWORD` | `changeme123` | Dashboard login password |
 | `AGENT_URL` | `http://localhost:8000` | Python agent base URL |
 | `BOT_URL` | `http://localhost:3001` | Baileys bot base URL |
 | `SLACK_WEBHOOK_URL` | — | Optional Slack notifications |

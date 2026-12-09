@@ -1,114 +1,97 @@
-# WhatsApp Agent
+# ReFlow
 
-A multi-seller WhatsApp and Email agent built with FastAPI. It ingests messages, classifies them, performs OCR on documents, and generates summaries — all stored in a MySQL database.
+ReFlow reads the WhatsApp group chats and Gmail threads of a logistics and scrap-trading business and turns them into structured records. For each conversation it does the following:
 
-## Project Structure
+- **Classifies** every message, for example shipment update, document, or question.
+- **Reads documents** such as invoices, weighbridge slips and e-way bills with OCR.
+- **Writes a daily summary** and a list of open actions that people can resolve.
+- **Links documents to shipments and sales orders** so the paperwork for one transaction ends up in one place.
+- **Draws knowledge graphs** of how the events and entities in a conversation connect.
+
+It runs as three services that share one MySQL database and one S3 bucket.
 
 ```
-merged/
-├── agent/
-│   ├── main.py               # FastAPI server entry point
-│   ├── classifier.py         # Message classification
-│   ├── document_extractor.py # OCR via Gemini
-│   ├── summarizer.py         # Summary generation
-│   ├── models.py             # Database models
-│   ├── storage.py            # S3 storage helpers
-│   ├── mysql_storage.py      # MySQL storage layer
-│   ├── config.py             # Config loader
-│   ├── prompts.yml           # LLM prompts
-│   ├── whatsapp_agent/       # WhatsApp-specific logic
-│   └── email_agent/          # Gmail/email ingestion
-├── ui/                       # Frontend
-├── sellers/                  # Seller configurations
-├── config_<env>.yaml         # App configuration, env = APP_ENV (stage | prod; see below)
-└── requirements.txt          # Python dependencies
+ WhatsApp groups ──►  Bot (Node, Baileys)  :3001 ──POST /ingest──►  Agent (Python, FastAPI)  :8000
+ Gmail (Pub/Sub push) ───────────────────────────POST /api/gmail/pubsub──►        │
+                                                                                  ▼
+                              UI (Next.js)  :3000  ◄── proxies ──►   MySQL  +  S3  +  Groq / Gemini
 ```
 
-## Setup
+| Service | Path | What it does |
+|---|---|---|
+| **Bot** | `src/` | Connects to WhatsApp with Baileys, forwards each message and attachment to the agent, and exposes a small control API for adding or removing groups. |
+| **Agent** | `agent/` | The FastAPI backend. Classifies messages with Groq, runs OCR and the graph builder with Gemini, writes summaries and actions, links documents, and serves the REST API. |
+| **UI** | `ui/` | Next.js dashboard for WhatsApp and Email: conversations, summaries, actions, documents, graphs, and admin pages. |
 
-### 1. Prerequisites
+There is no agent framework and no message queue. The agent is a fixed pipeline of single LLM calls (OCR, then classify, then summarise). Services talk over plain HTTP and through the shared database. `docs/SYSTEM_DESIGN.md` explains why and what the trade-offs are.
 
-- Python 3.10+
-- MySQL running locally
-- AWS S3 bucket for document storage
-- Gemini API key (for OCR)
-- Groq API key (for classification)
+## Documentation
 
-### 2. Install Dependencies
+| Document | Read it for |
+|---|---|
+| [docs/SYSTEM_DESIGN.md](docs/SYSTEM_DESIGN.md) | Full system design: architecture, pipelines, data model, knowledge graphs, processing records and logs, risks, roadmap. Written against the `sanket_dev` branch. |
+| `docs/SYSTEM_DESIGN.html` | The same design as a single page with a day/night toggle, plain-language boxes and code snippets. GitHub shows HTML as text, so download it and open it in a browser. |
+| [docs/README.md](docs/README.md) | Older system reference: configuration keys, external services, runbook. Parts of it are out of date, and the reconciliation section of the design doc lists which parts. |
+| [docs/DEPLOY.md](docs/DEPLOY.md), [docs/DEVOPS_DEPLOYMENT.md](docs/DEVOPS_DEPLOYMENT.md) | Deployment notes. |
+| [docs/RELEASE_NOTES.md](docs/RELEASE_NOTES.md) | Release history. |
+
+## Getting started
+
+You need Python 3.12, Node 20 or newer, MySQL 8, an S3 bucket, a Groq API key, and Google credentials for Gemini or Vertex AI.
 
 ```bash
-pip install -r agent/requirements.txt
+# 1. One-time setup: Python venv, Node deps for the bot and UI, config files from the examples
+APP_ENV=stage ./setup.sh
+
+# 2. Fill in the two files it created
+#    config_stage.yaml   agent and UI settings (database, S3, API keys, OAuth)
+#    .env_stage          bot settings
+
+# 3. Create the database tables
+./migrate_db.sh
+
+# 4. Start each service in its own terminal
+./start_agent.sh      # FastAPI agent on :8000   (DEV=1 for auto-reload)
+./start_bot.sh        # WhatsApp bot on :3001    (scan the QR code printed on first start)
+./start_ui.sh         # Next.js UI on :3000      (BUILD=1 to force a rebuild)
 ```
 
-### 3. Configure
+`APP_ENV` is `stage` or `prod`. It selects `config_<env>.yaml`, `.env_<env>` and `config/default_<env>.yaml`. Only the `*.example` templates are committed, so copy them and fill in your own values. The IPs, hostnames and bucket names in them are placeholders.
 
-Copy `config_stage.example.yaml` to `config_stage.yaml` (or `config_prod.*` with `APP_ENV=prod`)
-and `.env_stage.example` to `.env_stage`, then fill in your credentials:
+The bot keeps its WhatsApp session in `auth_store/`. Keep that folder between restarts, and never commit it.
 
-```yaml
-GEMINI_API_KEY: "your-gemini-api-key"
-GROQ_API_KEY: "your-groq-api-key"
+## Repository layout
 
-MYSQL_HOST: "localhost"
-MYSQL_PORT: 3306
-MYSQL_USER: "root"
-MYSQL_PASSWORD: "your-password"
-MYSQL_DB: "whatsapp_agent"
-
-S3_BUCKET: "your-bucket"
-S3_REGION: "ap-south-1"
-S3_ACCESS_KEY: "your-access-key"
-S3_SECRET_KEY: "your-secret-key"
+```
+agent/            FastAPI backend
+  main.py           API routes, ingest pipeline, summaries, graphs
+  summarizer.py     Groq summarisation and action extraction
+  document_extractor.py   Gemini OCR and document typing
+  link_document.py  Clusters documents into transactions
+  shipment_matcher.py, sales_order_matcher.py   Scored matching without an LLM
+  marketplace_*.py  Marketplace shipment API and document sync
+  mysql_storage.py  Database access
+  whatsapp_agent/   WhatsApp classifier and prompts
+  email_agent/      Gmail ingestion, watch renewal, email prompts
+  migrations/       SQL schema and migrations (000_schema.sql is the base)
+src/              WhatsApp bot (Node, Baileys)
+ui/               Next.js app (app/, lib/, proxy.ts)
+config/           Bot defaults per environment
+docker/, Dockerfile, Dockerfile.ui   Container builds
+hooks/, .claude/  Developer tooling
+tests/            Python and unit tests
 ```
 
-### 4. Run the Server
+## Things to know before using it
 
-```bash
-cd agent
-uvicorn main:app --reload --port 8000
-```
+This is an internal tool, not a hardened product.
+- **No authentication on the agent or the bot.** The UI has a login, but the agent API on :8000 and the bot API on :3001 should stay on a private network.
+- **The default admin password is `changeme123`.** Change it on first run.
+- **CORS is open to every origin.**
+- **Lost messages.** There is no queue and no retry, so a message can be lost if the agent is down when the bot sends it.
 
-## API Endpoints
+`docs/SYSTEM_DESIGN.md` section 15 lists these and the rest of the known risks with the code that causes each one.
 
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| POST | `/ingest` | Ingest a WhatsApp message |
-| GET | `/api/replay/days?seller=X` | List chat dates for a seller |
-| POST | `/api/replay/day` | Process one day of messages |
-| GET | `/api/replay/status?seller=X` | Check replay status |
-| GET | `/api/messages?seller=X&date=Y` | Fetch messages |
-| GET | `/api/summary?seller=X&date=Y` | Fetch summary |
-| GET | `/api/documents?seller=X&date=Y` | Fetch documents |
-| GET | `/api/actions?seller=X&date=Y` | Fetch actions |
-| POST | `/api/actions` | Create an action |
-| PATCH | `/api/actions/{id}/resolve?seller=X` | Resolve an action |
-| GET | `/health` | Health check |
+## Origin of this repository
 
-## Tech Stack
-
-- **FastAPI** — API framework
-- **MySQL** — Primary database
-- **Gemini** — OCR and document extraction
-- **Groq / LangChain** — Message classification
-- **AWS S3** — Document storage
-- **Gmail API** — Email ingestion
-
-
-### UI Logic
-- Testing by
-- testtttt
-- UI files are different for Whatsapp and email
-- Test line - abcd
-- Sellers are configured via the MySQL `sellers` table
-- Replay mode allows reprocessing historical chat data by date
-- The dashboard (`/email`) groups messages by shipment ID and polls every 10 seconds for updates via `/email/api/cache-groups`
-- Each shipment group links to a simulate view (`/email/simulate/shipment/[shipmentId]`) showing messages, documents, summary bullets, and pending actions in a 3-panel layout
-- Summary bullets and action cards are color-coded by type using lookup maps (`BULLET_COLOR`, `ACTION_COLOR`, `ACTION_BG`) defined at the top of each simulate page
-- The entities page (`/email/entities`) acts as a landing selector — shipment-type entities show a distinct shipment count sourced from `wa_events.metadata.shipment_ids`, while other entities show a contact count
-- Category tags on messages use `CATEGORY_COLOR` maps covering all classifier outputs for both the email and WhatsApp agents, ensuring every classification has a distinct visual identity
-- abcdef
-- testtttttvsgwcvwhcvw
-- tpppppp
-- PDF attachments are previewed inline via an `<iframe>` in the simulate view; mimetype is always resolved from file extension at read time to handle Gmail's incorrect `image/gif` reporting for PDFs
-- The WhatsApp simulate page (`/whatsapp/simulate/[sellerId]`) mirrors the email simulate layout, with marketplace-internal category types (`AUCTION_LISTING`, `INTERNAL_COORDINATION`, etc.) carrying distinct Tailwind color schemes separate from shipment categories
-- Force-regenerate (`force: true`) wipes existing summary and open actions for a shipment before rerunning the LLM, ensuring stale or duplicate entries are never carried forward
+This is a one-commit snapshot of the `sanket_dev` branch of an internal repository. Its git history is not included. Internal IPs, hostnames, cloud resource names and sample data were replaced with placeholders. Some defaults in the code, such as `your-docs-bucket`, will not work until you set them in your own config.

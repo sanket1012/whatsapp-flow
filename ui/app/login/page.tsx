@@ -44,7 +44,7 @@ export default function LoginPage() {
       <div className="w-full max-w-sm">
         <div className="text-center mb-8">
           <h1 className="text-2xl font-bold text-[#101828]">ReFlow</h1>
-          <p className="text-sm text-[#667085] mt-1">Turn conversations into action · Powered by Recykal</p>
+          <p className="text-sm text-[#667085] mt-1">Turn conversations into action · Powered by Acme Corp</p>
         </div>
         <div className="bg-white rounded-xl shadow-[0px_1px_2px_0px_rgba(16,24,40,0.05)] border border-[#EAECF0] p-8">
           <h2 className="text-base font-semibold text-[#344054] mb-6">Sign in</h2>

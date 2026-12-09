@@ -168,7 +168,7 @@ export default function EntitiesPage() {
       <header className="bg-white border-b border-[#EAECF0] px-6 h-[64px] flex items-center justify-between">
         <div className="flex items-center gap-2">
           <span className="font-bold text-[#101828] text-base">ReFlow</span>
-          <span className="text-[#667085] text-xs">· Powered by Recykal</span>
+          <span className="text-[#667085] text-xs">· Powered by Acme Corp</span>
         </div>
         <button
           onClick={async () => {

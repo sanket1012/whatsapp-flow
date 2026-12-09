@@ -13,7 +13,7 @@ export async function GET(req: NextRequest) {
 }
 
 const FALLBACK_USERNAME = process.env.AUTH_USERNAME ?? "admin";
-const FALLBACK_PASSWORD = process.env.AUTH_PASSWORD ?? "recykal123";
+const FALLBACK_PASSWORD = process.env.AUTH_PASSWORD ?? "changeme123";
 const FALLBACK_UUID = "00000000-0000-0000-0000-000000000001";
 
 export async function POST(req: NextRequest) {

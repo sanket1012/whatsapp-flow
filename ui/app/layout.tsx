@@ -5,7 +5,7 @@ import { FetchEmailsProvider } from "@/lib/FetchEmailsContext";
 
 export const metadata: Metadata = {
   title: "ReFlow",
-  description: "Turn conversations into action · Powered by Recykal",
+  description: "Turn conversations into action · Powered by Acme Corp",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

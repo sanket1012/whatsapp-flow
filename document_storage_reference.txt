@@ -20,9 +20,9 @@ created_at           datetime                When the message was sent
 seller_id            int                     Which seller/group this belongs to
 client_id            int                     The seller (denormalised)
 client_name          varchar                 The seller name (denormalised)
-entity_type          varchar                 Recykal-side entity classification
-entity_id            varchar                 Recykal-side entity classification
-entity_label         varchar                 Recykal-side entity classification
+entity_type          varchar                 Acme Corp-side entity classification
+entity_id            varchar                 Acme Corp-side entity classification
+entity_label         varchar                 Acme Corp-side entity classification
 actor_id             varchar                 Who sent it
 actor_name           varchar                 Who sent it
 actor_role           varchar                 Who sent it (seller / buyer / etc)

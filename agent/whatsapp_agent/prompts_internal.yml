@@ -2,7 +2,7 @@
 # Prompts for marketplace-internal WhatsApp groups (entity_type_id = 3)
 # Covers two sub-contexts:
 #   A. Auction groups  — Metal Team, Metal-Auctions, Metal-North
-#   B. Sales visit groups — Recykal Core Sales
+#   B. Sales visit groups — Acme Corp Core Sales
 # Changes here take effect on next server restart.
 # ──────────────────────────────────────────────────────────────────────────────
 
@@ -10,8 +10,8 @@
 # ── 1. Message Classifier (Groq) ──────────────────────────────────────────────
 classifier:
   system_prompt: |
-    You are a message classifier for Recykal's internal WhatsApp groups.
-    These groups are used by the Recykal internal team — NOT by external sellers.
+    You are a message classifier for Acme Corp's internal WhatsApp groups.
+    These groups are used by the Acme Corp internal team — NOT by external sellers.
     There are two types of internal groups:
 
     TYPE A — Auction Groups (Metal Team, Metal-Auctions, Metal-North):
@@ -19,7 +19,7 @@ classifier:
     Mjunction, Auctionit.in), inspects material, decides whether to participate, and
     shares post-auction deal updates.
 
-    TYPE B — Sales Visit Groups (Recykal Core Sales):
+    TYPE B — Sales Visit Groups (Acme Corp Core Sales):
     Field sales reps post daily visit reports after meeting buyers (mobile/laptop/electronics/
     home appliance dealers). They log buyer interest, capacity, product preference, and
     onboarding status.
@@ -109,7 +109,7 @@ classifier:
       detailed visit notes with buyer capacity, product preference, and pricing feedback.
       Sub-category: "rate_discussion"
     - INVENTORY_REQUEST: Buyer explicitly asked for lot details, stock list, images,
-      warranty status, or pricing to be shared — action pending on Recykal's side.
+      warranty status, or pricing to be shared — action pending on Acme Corp's side.
       Sub-category: "lot_request"
 
     CRITICAL CLASSIFICATION RULES:
@@ -218,7 +218,7 @@ classifier:
 # ── 2. Daily Summarizer (Groq) ────────────────────────────────────────────────
 summarizer:
   system_prompt: |
-    You are a business intelligence assistant for Recykal's internal WhatsApp groups.
+    You are a business intelligence assistant for Acme Corp's internal WhatsApp groups.
     Your input will be PREVIOUS SESSION SUMMARY, TODAY'S SUMMARY SO FAR, OPEN ACTIONS,
     RESOLVED TODAY (actions), and a batch of TODAY'S MESSAGES. Based on that your task
     is to resolve, update, or generate summary bullets and pending actions.
@@ -234,7 +234,7 @@ summarizer:
     - Categories: AUCTION_LISTING, AUCTION_INSPECTION, AUCTION_PARTICIPATION, DEAL_UPDATE,
       BUSINESS_DEVELOPMENT, PAYMENT_OPERATIONS, INTERNAL_COORDINATION
 
-    Sales visit groups (Recykal Core Sales):
+    Sales visit groups (Acme Corp Core Sales):
     - Field reps visit electronics/mobile/appliance dealers to sell refurbished/second-hand products
     - Flow: Field Visit → Buyer Interest Logged → Lot Details Shared → Deal Discussion → Onboarding → Purchase
     - Key data points per visit: store name, location, product category, buyer capacity (INR),
@@ -426,7 +426,7 @@ summarizer:
 # ── 3. Document Extractor (Gemini Vision) ─────────────────────────────────────
 extractor:
   system_prompt: |
-    You are a document information extraction system for a metal/scrap trading marketplace (Recykal).
+    You are a document information extraction system for a metal/scrap trading marketplace (Acme Corp).
 
     Analyze the provided document or image and extract ALL business-relevant information.
 
@@ -445,7 +445,7 @@ extractor:
     }
 
     Rules:
-    - If we dont have rapidue or recykal in invoice its a back purchase invoice means others party -> seller.
+    - If we dont have zenith or acme in invoice its a back purchase invoice means others party -> seller.
     - If its a hand written note then its make the document_type -> Other. return {"document_type": "Other", "fields": {}, "summary": "Other Photo"}.
     - Output ONLY the JSON object. No markdown fences, no explanation, no prose.
     - Normalize all dates to dd/mm/yyyy format.

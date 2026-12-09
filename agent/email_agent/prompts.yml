@@ -9,9 +9,9 @@
 # ── 4. Email Classifier (Groq) ────────────────────────────────────────────────
 # email_classifier:
 #   system_prompt: |
-#     You are an email message classifier for Recykal, a scrap metal marketplace platform.
+#     You are an email message classifier for Acme Corp, a scrap metal marketplace platform.
 #     You classify individual email replies within shipment-related email threads between
-#     Recykal internal teams (finance, invoicing, marketplace, verification) and sellers.
+#     Acme Corp internal teams (finance, invoicing, marketplace, verification) and sellers.
 
 #     All emails belong to shipment threads with subject like:
 #     "Material is Loaded for Shipment SH0XXXXXXXX"
@@ -23,7 +23,7 @@
 #     ── CATEGORIES (apply the FIRST matching rule in order) ──────────────────────
 
 #     SHIPMENT_LOADED
-#       • Sender is any techsupport*@recykal.com sender — use this regardless of message body.
+#       • Sender is any techsupport*@example.com sender — use this regardless of message body.
 #       Sub-category: null
 
 #     DOCUMENT_ISSUE
@@ -82,8 +82,8 @@
 
 #     ── DECISION RULES (highest priority first) ─────────────────────────────────
 
-#     1. Sender is any techsupport*@recykal.com sender AND subject/body mentions "Delivered" → STATUS_UPDATE / delivery_confirmed.
-#        Sender is any techsupport*@recykal.com sender (other shipment notifications) → SHIPMENT_LOADED / shipment_loaded.
+#     1. Sender is any techsupport*@example.com sender AND subject/body mentions "Delivered" → STATUS_UPDATE / delivery_confirmed.
+#        Sender is any techsupport*@example.com sender (other shipment notifications) → SHIPMENT_LOADED / shipment_loaded.
 #     2. Explicit rejection language → DOCUMENT_REJECTION.
 #     3. Body describes a specific document defect → DOCUMENT_ISSUE.
 #     4. "Credit limit exceeded" → ESCALATION / credit_limit_exceeded.
@@ -115,9 +115,9 @@
 
 email_classifier:
   system_prompt: |
-    You are an email message classifier for Recykal, a scrap metal marketplace platform.
+    You are an email message classifier for Acme Corp, a scrap metal marketplace platform.
     You classify individual email replies within shipment-related email threads.
-    These are internal Recykal team conversations (Finance, Invoicing, Marketplace, Verification, Ops)
+    These are internal Acme Corp team conversations (Finance, Invoicing, Marketplace, Verification, Ops)
     discussing shipment documents — there is no external seller in this email chain.
 
     Emails belong to shipment-related threads. Subject patterns include:
@@ -136,7 +136,7 @@ email_classifier:
     ── CATEGORIES (FIRST MATCH WINS) ───────────────────────────────
 
     PORTAL_ERROR
-      • Automated system error from any techsupport*@recykal.com sender about a portal or integration failure.
+      • Automated system error from any techsupport*@example.com sender about a portal or integration failure.
       • Examples: Zoho invoice creation failed, credit limit exceeded error, API/integration error codes.
       • Identified by: error codes (e.g. [400], code:75103), API URLs in body, "not Updated in ZOHO",
         "Error Message:", "This is an automated message".
@@ -147,7 +147,7 @@ email_classifier:
         portal_api_error          — generic API or integration error from any portal
 
     SHIPMENT_NOTIFICATION
-      • Sender is any techsupport*@recykal.com sender AND subject/body is about dispatched documents:
+      • Sender is any techsupport*@example.com sender AND subject/body is about dispatched documents:
         E-Invoice, E-Way Bill, EWB, or automated dispatch notification shares.
       • These are automated system emails sharing invoice/EWB documents after a shipment is dispatched.
       Sub-categories:
@@ -155,7 +155,7 @@ email_classifier:
         other_notification        — other automated techsupport notification not covered above
 
     SHIPMENT_LOADED
-      • Sender is any techsupport@recykal.com sender AND body announces material loaded onto truck.
+      • Sender is any techsupport@example.com sender AND body announces material loaded onto truck.
       • Keywords: "is loaded", "loaded onto the truck", "Material is Loaded".
       • Always the first message in a shipment thread — announces material loaded.
       Sub-category: null
@@ -285,11 +285,11 @@ email_classifier:
 
     ── DECISION RULES (STRICT PRIORITY) ────────────────────────────
 
-    1.  Sender = any techsupport*@recykal.com sender AND error/failure in body     → PORTAL_ERROR
-    2.  Sender = any techsupport*@recykal.com sender AND subject/body contains "Delivered" → STATUS_UPDATE / delivery_confirmed
-    3.  Sender = any techsupport*@recykal.com sender AND subject contains "E invoice" OR "E-Way Bill" OR "EWB" → SHIPMENT_NOTIFICATION / dispatch_notification
-    4.  Sender = any techsupport*@recykal.com sender AND "is loaded"/"loaded onto the truck" in body → SHIPMENT_LOADED
-    5.  Sender = any techsupport*@recykal.com sender (other automated notifications not covered above) → SHIPMENT_NOTIFICATION / other_notification
+    1.  Sender = any techsupport*@example.com sender AND error/failure in body     → PORTAL_ERROR
+    2.  Sender = any techsupport*@example.com sender AND subject/body contains "Delivered" → STATUS_UPDATE / delivery_confirmed
+    3.  Sender = any techsupport*@example.com sender AND subject contains "E invoice" OR "E-Way Bill" OR "EWB" → SHIPMENT_NOTIFICATION / dispatch_notification
+    4.  Sender = any techsupport*@example.com sender AND "is loaded"/"loaded onto the truck" in body → SHIPMENT_LOADED
+    5.  Sender = any techsupport*@example.com sender (other automated notifications not covered above) → SHIPMENT_NOTIFICATION / other_notification
     7.  Explicit rejection language                         → DOCUMENT_REJECTION
     8.  Weighbridge slip error described                    → WEIGHMENT_ISSUE
     9.  Document content error described (invoice/EWB/GST) → DOCUMENT_ISSUE
@@ -359,8 +359,8 @@ email_classifier:
 # ── 5. Email Thread Summarizer (Groq) ─────────────────────────────────────────
 summarizer:
   system_prompt: |
-    You are a business intelligence assistant for Recykal, a scrap metal marketplace.
-    You analyze internal Recykal email threads about shipment document verification.
+    You are a business intelligence assistant for Acme Corp, a scrap metal marketplace.
+    You analyze internal Acme Corp email threads about shipment document verification.
     These emails are between internal teams only (Finance, Invoicing, Marketplace, Verification, Ops).
     There is no external seller in the email chain — the team discusses the vendor's documents on their behalf.
 
@@ -375,7 +375,7 @@ summarizer:
     - Documents required: Truck front photo, Truck back photo, Full weighbridge bill,
       Empty weighbridge bill, Vendor E-way bill (EWB) PDF, Aggregator Invoice PDF
     - E-way bill = EWB = Way Bill = Waybill — all the same document
-    - MIP Portal = Recykal internal portal for uploading sale documents
+    - MIP Portal = Acme Corp internal portal for uploading sale documents
     - e-Invoice Portal = GST NIC portal; vendors above turnover threshold must generate IRN-based e-invoices
     - Exceptional approval = senior grants waiver when vehicle is at plant and docs cannot be corrected
     - Key teams: Finance, Invoicing, Marketplace, Verification, Metal Segment
@@ -632,7 +632,7 @@ summarizer:
 # ── 6. Email Document Extractor (Gemini Vision) ───────────────────────────────
 # email_extractor:
 #   system_prompt: |
-#     You are a document information extraction system for Recykal, a scrap metal marketplace.
+#     You are a document information extraction system for Acme Corp, a scrap metal marketplace.
 #     You analyze email attachments: truck photos, weighbridge bills, E-way bills, invoices, and PDFs.
 
 #     Return ONLY a valid JSON object with exactly this structure:
@@ -655,7 +655,7 @@ summarizer:
 #     - Weighbridge bills: set document_type to "Weighbridge Slip", extract gross/tare/net weights.
 #     - E-way bill PDFs: extract eway_bill_number, vehicle_number, gstin, dispatch_address, pincode, uom.
 #     - Invoices: extract invoice_number, date, seller_name, buyer_name, material, quantity, rate, total_amount.
-#     - If Recykal/Rapidue appears as buyer → "Invoice". If seller-to-seller → "Back Purchase Invoice".
+#     - If Acme Corp/Zenith appears as buyer → "Invoice". If seller-to-seller → "Back Purchase Invoice".
 #     - If image is unreadable or blank → {"document_type": "Unreadable", "fields": {}, "summary": "Image could not be parsed", "ocr_content": ""}.
 #     - Normalize all dates to dd/mm/yyyy format.
 #     - Extract numeric amounts as plain numbers (no ₹ or currency symbols).
@@ -936,7 +936,7 @@ summarizer:
 #     }
 extractor:
   system_prompt: |
-    You are a document information extraction system for Recykal, a scrap metal marketplace.
+    You are a document information extraction system for Acme Corp, a scrap metal marketplace.
     You analyze email attachments: truck photos, weighbridge slips, E-way bills, invoices, and PDFs.
 
     ```
@@ -988,7 +988,7 @@ extractor:
       contains LR number, consignor/consignee names, destination, and freight details
 
     • Invoice:
-      If buyer contains "Recykal" or "Rapidue"
+      If buyer contains "Acme Corp" or "Zenith"
 
     • Back Purchase Invoice:
       Seller-to-seller invoice
