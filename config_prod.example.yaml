@@ -1,0 +1,83 @@
+# ReFlow configuration — PRODUCTION template.
+# Copy to config_prod.yaml (repo root; gitignored) and fill every "" marked REQUIRED.
+# Used when APP_ENV=prod.
+# Read by the agent (agent/config.py) and the UI (ui/lib/db.ts, ui/lib/google-auth.ts).
+
+# ── AI ──────────────────────────────────────────────────────────────────────────
+GROQ_API_KEY: ""                      # REQUIRED — message classification
+GEMINI_API_KEY: ""                    # REQUIRED key (unused when VERTEX_CREDENTIALS is set)
+VERTEX_CREDENTIALS: ""                # REQUIRED — path to the Vertex service-account JSON
+VERTEX_PROJECT: your-gcp-project
+VERTEX_LOCATION: global
+
+# ── Main MySQL (new production database) ────────────────────────────────────────
+MYSQL_HOST: ""                        # REQUIRED
+MYSQL_PORT: 3306
+MYSQL_USER: ""                        # REQUIRED
+MYSQL_PASSWORD: ""                    # REQUIRED
+MYSQL_DB: ai_communication
+
+# ── S3 (documents) ──────────────────────────────────────────────────────────────
+S3_BUCKET: your-docs-bucket
+S3_REGION: ap-south-1
+S3_ACCESS_KEY: ""                     # REQUIRED
+S3_SECRET_KEY: ""                     # REQUIRED
+S3_PREFIX: Marketplace/production     # the S3 key must be allowed to write here
+S3_PRESIGN_EXPIRY: 3600
+
+# ── Marketplace DB (production) ─────────────────────────────────────────────────
+# Grants: SELECT/INSERT/UPDATE on marketplace.mp_shipment_ocr_documents,
+#         SELECT on marketplace.mp_shipment. Empty host disables the sync.
+MARKETPLACE_ENV: prod                 # suggestions use production stakeholder parties
+MARKETPLACE_DB_HOST: ""               # REQUIRED
+MARKETPLACE_DB_PORT: 3306
+MARKETPLACE_DB_USER: ""               # REQUIRED
+MARKETPLACE_DB_PASSWORD: ""           # REQUIRED
+MARKETPLACE_DB_NAME: marketplace
+
+# ── Marketplace S3 (each document is also uploaded to the marketplace's bucket) ─
+# Its URL becomes file_url in mp_shipment_ocr_documents, so their attach API need not
+# upload it again. Empty bucket disables the copy.
+MARKETPLACE_S3_BUCKET: your-marketplace-bucket
+MARKETPLACE_S3_REGION: ap-south-1
+MARKETPLACE_S3_ACCESS_KEY: ""         # REQUIRED — the marketplace team's key
+MARKETPLACE_S3_SECRET_KEY: ""         # REQUIRED
+MARKETPLACE_S3_PREFIX: production/marketplace-documents
+
+# ── Stakeholders DB (production, read-only, direct — no SSH) ────────────────────
+# Same MySQL server and app user as MYSQL_* (it has SELECT on the stakeholders tables).
+# Used only by `python agent/migrate_channels_parties.py --env prod --tunnel-port 0`.
+STAKEHOLDERS_DB_HOST: ""              # REQUIRED — same as MYSQL_HOST
+STAKEHOLDERS_DB_PORT: 3306
+STAKEHOLDERS_DB_USER: ""              # REQUIRED — same as MYSQL_USER
+STAKEHOLDERS_DB_PASSWORD: ""          # REQUIRED — same as MYSQL_PASSWORD
+STAKEHOLDERS_DB_NAME: stakeholders
+
+# Stage stakeholders DB — not used in production, leave empty.
+STAKEHOLDERS_STAGE_DB_HOST: ""
+STAKEHOLDERS_STAGE_DB_PORT: 3306
+STAKEHOLDERS_STAGE_DB_USER: ""
+STAKEHOLDERS_STAGE_DB_PASSWORD: ""
+STAKEHOLDERS_STAGE_DB_NAME: stakeholders
+
+# ── UI: public URL and Google sign-in ───────────────────────────────────────────
+APP_ORIGIN: ""                        # REQUIRED — public UI URL, e.g. https://<prod domain>
+GOOGLE_OAUTH_CLIENT_ID: ""            # REQUIRED
+GOOGLE_OAUTH_CLIENT_SECRET: ""        # REQUIRED
+GOOGLE_OAUTH_PROJECT_ID: your-gcp-project
+GOOGLE_OAUTH_JS_ORIGINS: []           # REQUIRED — add APP_ORIGIN; register its callback in GCP
+
+# ── Email (Gmail poller runs inside the agent) ──────────────────────────────────
+EMAIL_ENTITY_SLUG: marketplace-shipment
+GMAIL_POLL_INTERVAL: 30
+EMAIL_SH_QUERY: "SH0 OR SH1 OR SH2 OR SH3 OR SH4 OR SH5 OR SH6 OR SH7 OR SH8 OR SH9 OR SH-"
+GMAIL_PUBSUB_TOPIC: ""                # optional — Gmail push notifications
+
+# ── Processing ──────────────────────────────────────────────────────────────────
+MESSAGE_BATCH_SIZE: 50
+OCR_CONCURRENCY: 1
+CLASSIFY_CONCURRENCY: 20
+ENABLE_DOCUMENT_EXTRACTOR: true
+
+# ── Optional ────────────────────────────────────────────────────────────────────
+AUDIT_API_URL: ""                     # compliance audit API; empty = off

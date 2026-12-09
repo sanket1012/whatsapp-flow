@@ -1,0 +1,2 @@
+# The agent's dependencies live in agent/requirements.txt.
+-r agent/requirements.txt

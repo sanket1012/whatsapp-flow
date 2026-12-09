@@ -1,0 +1,9 @@
+# Maps entity_type slug → prompt filename (relative to whatsapp_agent/ directory)
+# To add a new entity type: create its prompts file and add one line here.
+marketplace-seller:      prompts.yml
+marketplace-buyer:       prompts.yml
+marketplace-internal:    prompts_internal.yml
+marketplace-transporter: prompts.yml
+marketplace-product:     prompts_product.yml
+epr-vendor-po:           prompts.yml
+default:                 prompts.yml

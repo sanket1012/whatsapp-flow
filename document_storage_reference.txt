@@ -1,0 +1,118 @@
+================================================================================
+DOCUMENTS & IMAGES — WHAT WE CAPTURE AND WHERE IT SITS
+================================================================================
+Reference for backend team on how the WhatsApp/Email agent stores every
+document and image it receives.
+
+
+================================================================================
+TABLE 1: wa_events — the message envelope
+================================================================================
+Every WhatsApp message or email creates a row here.
+Documents attach to it via foreign key (wa_event_documents.event_id).
+
+Column               Type                    What It Stores
+-------------------  ----------------------  ----------------------------------
+id                   bigint PK               Internal message ID
+entity_id            varchar                 WhatsApp msg-id or email message-id
+                                             (idempotency key)
+created_at           datetime                When the message was sent
+seller_id            int                     Which seller/group this belongs to
+client_id            int                     The seller (denormalised)
+client_name          varchar                 The seller name (denormalised)
+entity_type          varchar                 Recykal-side entity classification
+entity_id            varchar                 Recykal-side entity classification
+entity_label         varchar                 Recykal-side entity classification
+actor_id             varchar                 Who sent it
+actor_name           varchar                 Who sent it
+actor_role           varchar                 Who sent it (seller / buyer / etc)
+message_text         text                    Text body of the message
+message_type         varchar                 conversation / image / document
+category             varchar                 Classifier output
+                                             (e.g. DOCUMENT_SHARING)
+sub_category         varchar                 Sub-classification (e.g. invoice)
+metadata             JSON                    Extracted structured data from
+                                             the text (shipment_id, quantity,
+                                             etc.)
+group_id             varchar                 WhatsApp group JID or email
+                                             thread ID
+parent_event_id      bigint                  For email reply threading
+updated_at           datetime                Last modification timestamp
+
+
+================================================================================
+TABLE 2: wa_event_documents — the document itself
+================================================================================
+One row per attachment. This is the primary table for all document data.
+
+--------------------------------------------------------------------------------
+FILE METADATA
+--------------------------------------------------------------------------------
+Column               Type                    What It Stores
+-------------------  ----------------------  ----------------------------------
+id                   bigint PK               Internal doc ID
+event_id             bigint FK               The parent message
+                     -> wa_events(id)
+filename             varchar(500)            Original filename from
+                                             WhatsApp/email
+local_path           varchar(1000)           Temporary path on the agent VM
+mimetype             varchar(100)            Content type (application/pdf,
+                                             image/jpeg, etc.)
+file_size            bigint                  File size in bytes
+caption              text                    Caption sent alongside the file
+s3_key               varchar(1000)           S3 object key
+s3_url               varchar(2000)           S3 URL (this is what the
+                                             marketplace app receives)
+updated_at           datetime                Last modification timestamp
+
+
+--------------------------------------------------------------------------------
+EXTRACTED CONTENT (from OCR / vision on the doc)
+--------------------------------------------------------------------------------
+Column               Type                    What It Stores
+-------------------  ----------------------  ----------------------------------
+doc_type             varchar(100)            Document classification
+                                             (invoice, debit_note, credit_note,
+                                             eway_bill, weighbridge_full,
+                                             weighbridge_empty,
+                                             truck_photo_front,
+                                             truck_photo_back, lr_copy,
+                                             auction_catalogue,
+                                             sales_invoice, seller_invoice,
+                                             back_purchase_invoice,
+                                             aggregator_invoice,
+                                             gst_document, other, unreadable)
+invoice_number       varchar(100)            Primary document number
+                                             (invoice / debit note /
+                                              credit note #)
+ewb_number           varchar(100)            12-digit e-way bill number
+vehicle_number       varchar(100)            Truck registration
+material             varchar(255)            Primary material name
+quantity_kg          decimal(12,3)           Weight in kg
+rate_per_kg          decimal(12,4)           Rate per kg in INR
+total_amount         decimal(14,2)           Invoice total in INR
+sh_id                varchar(100)            Shipment ID (matches SH\d+
+                                             pattern — read from body or
+                                             filename)
+doc_date             varchar(50)             Document date (dd/mm/yyyy)
+raw_text             text                    One-sentence summary of the doc
+ocr_content          mediumtext              Full document text rendered as
+                                             markdown
+
+
+--------------------------------------------------------------------------------
+DOWNSTREAM LINKING
+--------------------------------------------------------------------------------
+Column               Type                    What It Stores
+-------------------  ----------------------  ----------------------------------
+transaction_id       varchar(100)            Which `transactions` row this doc
+                                             belongs to
+                                             (NULL = orphan / unlinked)
+pushed_at            datetime                When we pushed this doc to the
+                                             marketplace app
+                                             (NULL = not pushed yet)
+
+
+================================================================================
+END
+================================================================================

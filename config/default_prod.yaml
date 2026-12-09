@@ -1,0 +1,35 @@
+app:
+  name: wa-bot
+  logLevel: info
+  triggerPrefix: ""
+baileys:
+  authDir: ./auth_store
+  syncFullHistory: false
+  markOnlineOnConnect: false
+  reconnect:
+    maxRetries: 10
+    baseDelayMs: 3000
+    maxDelayMs: 60000
+chats: {}
+worlds: {}
+storage:
+  type: google-sheets
+  googleSheets:
+    spreadsheetId: 1GDb64PwHkkjQrGmQKvys0ve7GhLsMabv7WHw8MEVs18
+  localStorage:
+    mediaDir: ./media_store
+  cache:
+    messageIdsTTLSeconds: 300
+ai:
+  defaultProvider: gemini
+  providers:
+    claude:
+      model: gemini-2.0-flash
+      maxTokens: 4096
+dispatch:
+  rateLimit:
+    minDelayMs: 1000
+    maxDelayMs: 3000
+    burstLimit: 5
+  queue:
+    maxQueueSize: 100

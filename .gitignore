@@ -1,0 +1,69 @@
+# ── Secrets & credentials ───────────────────────────────────────────────
+.env
+.env.*
+.env_*
+!.env_*.example
+config.yml
+/config_*.yaml
+!/config_*.example.yaml
+agent/email_agent/token.json
+agent/email_agent/credentials.json
+agent/email_agent/*.tmp
+agent/email_agent/token.tmp*
+**/service-account*.json
+**/credentials.json
+agent/google_login_credentials.json
+stakeholders_bastion_key
+
+# ── Runtime state / user data ───────────────────────────────────────────
+auth_store/
+sellers/
+media_store/
+message_cache/
+sellers.json
+backups/
+*.sql
+*.sqlite
+*.sqlite3
+*.db
+
+# ── Python ──────────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+venv/
+venv_*/
+.venv/
+env/
+agent/venv_email/
+
+# ── Node / Next.js ──────────────────────────────────────────────────────
+node_modules/
+.next/
+ui/.next/
+ui/node_modules/
+.turbo/
+*.log
+npm-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# ── Editor / OS ─────────────────────────────────────────────────────────
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+
+# ── Misc ────────────────────────────────────────────────────────────────
+image.png
+*.pid
+tasks/
+sellers_namechanged/
+_sellers.json
+.mcp.json
+.claude/settings.local.json
